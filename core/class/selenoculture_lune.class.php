@@ -14,6 +14,14 @@ class selenoculture_lune {
     [2, 1, 0, 0, -6766, 30824], [1, 0, -1, 0, -5163, -8379], [1, 1, 0, 0, 4987, -16675], [2, -1, 1, 0, 4036, -12831],
     [2, 0, 2, 0, 3994, -10445], [4, 0, 0, 0, 3861, -11650], [2, 0, -3, 0, 3665, 14403], [0, 1, -2, 0, -2689, -7003],
     [2, 0, -1, 2, -2602, 0], [2, -1, -2, 0, 2390, 10056], [1, 0, 1, 0, -2348, 6322], [2, -2, 0, 0, 2236, -9884],
+    // 0.7 : les 28 termes suivants de la table 47.A (distance juste à ~3 km près au lieu de ~10 : périgée et apogée plus précis)
+    [0, 1, 2, 0, -2120, 5751], [0, 2, 0, 0, -2069, 0], [2, -2, -1, 0, 2048, -4950], [2, 0, 1, -2, -1773, 4130],
+    [2, 0, 0, 2, -1595, 0], [4, -1, -1, 0, 1215, -3958], [0, 0, 2, 2, -1110, 0], [3, 0, -1, 0, -892, 3258],
+    [2, 1, 1, 0, -810, 2616], [4, -1, -2, 0, 759, -1897], [0, 2, -1, 0, -713, -2117], [2, 2, -1, 0, -700, 2354],
+    [2, 1, -2, 0, 691, 0], [2, -1, 0, -2, 596, 0], [4, 0, 1, 0, 549, -1423], [0, 0, 4, 0, 537, -1117],
+    [4, -1, 0, 0, 520, -1571], [1, 0, -2, 0, -487, -1739], [2, 1, 0, -2, -399, 0], [0, 0, 2, -2, -381, -4421],
+    [1, 1, 1, 0, 351, 0], [3, 0, -2, 0, -340, 0], [4, 0, -3, 0, 330, 0], [2, -1, 2, 0, 327, 0],
+    [0, 2, 1, 0, -323, 1165], [1, 1, -1, 0, 299, 0], [2, 0, 3, 0, 294, 0], [2, 0, -1, -2, 0, 8752],
   ];
   // D, M, M', F, latitude (1e-6 °)
   const B = [
@@ -127,10 +135,10 @@ class selenoculture_lune {
       // (avant la 0.6 : repérés à l'heure, jusqu'à 45 min d'écart, trop pour donner l'heure d'un créneau)
       if (($dd > 0) != ($dec0 > 0)) { $s = $dd > 0 ? 1 : -1;
         $x = self::affiner($t0 - $pas, $t, function ($x) use ($s) { return $s * (self::position($x + 30)['dec'] - self::position($x - 30)['dec']); });
-        $ev[] = [$x, $s > 0 ? 'montante' : 'descendante', round(self::position($x)['dec'], 1)]; }
+        if ($x >= $deb) $ev[] = [$x, $s > 0 ? 'montante' : 'descendante', round(self::position($x)['dec'], 1)]; } // la recherche part de t0 - 1 h
       if (($dr > 0) != ($dist0 > 0)) { $s = $dr > 0 ? 1 : -1;
         $x = self::affiner($t0 - $pas, $t, function ($x) use ($s) { return $s * (self::position($x + 30)['dist'] - self::position($x - 30)['dist']); });
-        $ev[] = [$x, $s > 0 ? 'perigee' : 'apogee', round(self::position($x)['dist'])]; }
+        if ($x >= $deb) $ev[] = [$x, $s > 0 ? 'perigee' : 'apogee', round(self::position($x)['dist'])]; }
       $c0 = self::constellation($p0['lonJ2000'], $conv); $c = self::constellation($p['lonJ2000'], $conv);
       if ($c0[0] != $c[0]) $ev[] = [self::affiner($t0, $t, function ($x) use ($c, $conv) {
         return self::constellation(self::position($x)['lonJ2000'], $conv)[0] == $c[0] ? 1 : -1; }), 'constellation', $c[0] . '|' . $c[1]];

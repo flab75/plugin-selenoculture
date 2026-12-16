@@ -9,6 +9,7 @@ Jardiner avec la Lune, sans service extérieur : la position de la Lune est calc
   rend aussi la veille à éviter. C'est plus prudent que la plupart des calendriers, qui ne marquent que le jour de l'évènement.
   Quand la Lune change de constellation ou de sens entre 6 h et 21 h, les préconisations sont données par créneau horaire
   (par exemple « 06:00-17:47 : jour fruit… ; 17:47-21:00 : jour racine… »), à la minute près.
+  Après 21 h, les préconisations portent sur le lendemain. Le calendrier donne l'élément et le sens qui dominent de 6 h à 21 h.
   En jour racine, la récolte est conseillée en lune descendante (semis en montante), comme dans les calendriers lunaires courants.
 - **Lune du jour** (clic sur la Lune de la tuile) : image de la Lune pour l'heure en cours, rendue par la NASA
   (Dial-A-Moon, Scientific Visualization Studio, d'après la sonde LRO : vue calculée, pas une photo), et ses paramètres,

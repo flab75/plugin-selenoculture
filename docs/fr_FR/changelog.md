@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7
+- Commande « Conseil du jour » : le créneau en cours, et non plus toujours celui de 06:00.
+- Les préconisations portent toujours sur la journée de jardinage (6 h-21 h), même consultées la nuit ; après 21 h, sur celle du lendemain (« Demain »).
+- Plus de créneau de quelques minutes : un changement à moins de 30 min de 6 h, de 21 h ou du précédent n'en ouvre pas.
+- Calendrier : élément et sens majoritaires de 6 h à 21 h, comme les préconisations (et non plus sur 24 h et à midi).
+- Distance Terre-Lune plus juste (série complète) : périgée et apogée plus précis.
+- Test intégré indépendant du fuseau horaire de la box.
+
 ## 0.6
 - Préconisations par créneau horaire quand la Lune change de constellation ou de sens dans la journée (6 h-21 h), au lieu de l'état du moment.
 - Heures plus justes : début de lune montante ou descendante à la minute (5 min près contre 33), périgée et apogée affinés (27 min contre 45).

@@ -43,12 +43,15 @@ class selenoculture_conseil {
   public static function conseils(array $c) {
     $l = []; $e = $c['etat'];
     if (($c['tmin'] ?? null) !== null && $c['tmin'] <= 0) $l[] = ['alerte', sprintf(__('Gel annoncé (%s °C) : pas de semis ni de plantation dehors, protéger les plants, fermer les serres.', __FILE__), round($c['tmin'], 1))];
-    if ($c['abstention'] != '') $l[] = ['alerte', sprintf(__('%s : la tradition conseille de ne pas semer, planter ni tailler aujourd\'hui, tenez-vous-en à l\'entretien.', __FILE__), $c['abstention'])];
+    $dem = !empty($c['demain']); // après 21 h, les conseils lunaires portent sur demain
+    if ($c['abstention'] != '') $l[] = ['alerte', $dem ? sprintf(__('Demain, %s : la tradition conseille de ne pas semer, planter ni tailler, tenez-vous-en à l\'entretien.', __FILE__), $c['abstention'])
+      : sprintf(__('%s : la tradition conseille de ne pas semer, planter ni tailler aujourd\'hui, tenez-vous-en à l\'entretien.', __FILE__), $c['abstention'])];
     else {
       // un créneau par changement d'élément ou de sens dans la journée (6 h-21 h), heures en tête ; sinon l'état du moment
-      $cr = $c['creneaux'] ?? [];
-      if (count($cr) > 1) foreach ($cr as [$a, $b, $el, $mont]) $l[] = ['lune', date('H:i', $a) . '-' . date('H:i', $b) . ' : ' . self::lune($el, $mont)];
-      else $l[] = ['lune', self::lune($e['element'], $e['montante'])];
+      // un seul créneau : l'état de la journée de jardinage, pas celui de l'instant (la nuit, il peut différer)
+      $cr = $c['creneaux'] ?? []; $pre = $dem ? __('Demain', __FILE__) . ' ' : '';
+      if (count($cr) > 1) foreach ($cr as [$a, $b, $el, $mont]) $l[] = ['lune', $pre . date('H:i', $a) . '-' . date('H:i', $b) . ' : ' . self::lune($el, $mont), $b];
+      else $l[] = ['lune', ($dem ? __('Demain', __FILE__) . ' : ' : '') . self::lune($cr[0][2] ?? $e['element'], $cr[0][3] ?? $e['montante'])];
     }
     if (($c['pluie'] ?? null) !== null && $c['pluie'] >= 70) $l[] = ['alerte', sprintf(__('Pluie probable (%s %%) : arrosage inutile, reporter les traitements.', __FILE__), round($c['pluie']))];
     foreach ($c['abris'] ?? [] as [$nom, $t, $h]) {

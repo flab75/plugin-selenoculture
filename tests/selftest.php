@@ -53,10 +53,16 @@ $pr = $C::prochains($cal);
 $ok(isset($pr['semer']['']) && isset($pr['planter']['']), 'prochains jours');
 $ok(selenoculture::texte(" Semis \u{1F345} si <5 °C ", 80) === 'Semis  si ‹5 °C' && selenoculture::texte(['x'], 9) === '' && mb_strlen(selenoculture::texte(str_repeat('é', 99), 60)) == 60, 'texte saisi');
 $ok($C::semis([['date' => '2026-02-25', 'action' => 'Semis', 'plante' => 'X']], strtotime('2026-03-30 00:30')) == [['X', 33, '']], 'semis : jours de calendrier au passage à l\'heure d\'été');
+$tz = date_default_timezone_get(); date_default_timezone_set('Europe/Brussels'); // heures attendues en heure de Bruxelles
 $d = strtotime('2026-12-29 12:00'); $cr = selenoculture::creneaux($d, $L::evenements($d - 86400, $d + 86400));
 $ok(count($cr) == 2 && $cr[0][2] == 'fruit' && $cr[1][2] == 'racine' && abs($cr[1][0] - strtotime('2026-12-29 17:47')) <= 300, 'créneaux du 29/12/2026 : ' . json_encode($cr));
 $c = $C::conseils(['etat' => $etat, 'abstention' => '', 'mois' => 12, 'creneaux' => $cr]);
 $ok(strpos($c[0][1], '06:00-') === 0 && strpos($c[1][1], 'les racines se récoltent') === false && strpos($c[1][1], 'récolter') !== false, 'conseils par créneau');
+$ok(selenoculture::conseilEnCours($c, strtotime('2026-12-29 19:00')) === $c[1][1] && selenoculture::conseilEnCours($c, strtotime('2026-12-29 08:00')) === $c[0][1], 'conseil en cours');
+$e = $L::evenements(strtotime('2026-01-01'), strtotime('2029-01-01')); $court = 0;
+for ($j = strtotime('2026-01-01 12:00'); $j < strtotime('2029-01-01'); $j = strtotime('+1 day', $j)) foreach (selenoculture::creneaux($j, $e) as $x) if ($x[1] - $x[0] < 1800) $court++;
+$ok($court == 0, 'pas de créneau de moins de 30 min sur 2026-2028 (' . $court . ')');
+date_default_timezone_set($tz);
 echo "conseils OK\n";
 
 foreach (eqLogic::byType('selenoculture') as $eq) {
