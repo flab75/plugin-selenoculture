@@ -1,8 +1,9 @@
 <?php
 /* Position de la Lune et du Soleil, calcul local (pas de réseau).
-   Lune : J. Meeus, « Astronomical Algorithms », chap. 47, termes principaux (≈ 0,05° en longitude, ≈ 50 km en distance) ;
-   Soleil : chap. 25, précision faible (≈ 0,01°). Vérifié contre JPL Horizons et l'USNO (tests/selftest.php).
-   ponytail: termes tronqués ; la table complète (60 + 60 termes) si un jour on vise la seconde d'arc. */
+   Lune : J. Meeus, « Astronomical Algorithms », chap. 47 : table 47.A complète (60 termes : ≈ 0,006° en longitude, ≈ 9 km
+   en distance), table 47.B tronquée (20 termes sur 60 en latitude) ; Soleil : chap. 25, précision faible (≈ 0,01°).
+   Vérifié contre JPL Horizons et l'USNO (tests/selftest.php).
+   ponytail: 47.B tronquée ; les 40 termes manquants si un jour on vise la seconde d'arc en latitude. */
 class selenoculture_lune {
   // D, M, M', F, longitude (1e-6 °), distance (1e-3 km)
   const LR = [

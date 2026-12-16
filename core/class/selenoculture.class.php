@@ -9,6 +9,18 @@ class selenoculture extends eqLogic {
   const ABST = 6 * 3600; // ± autour d'un nœud, du périgée ou de l'apogée
   const JOURS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
 
+  // A50 : la commande « conseil » suit le créneau en cours, qui peut finir à n'importe quelle minute ; seule cette commande
+  // (non historisée) est mise à jour ici, checkAndUpdateCmd n'envoie d'évènement que si le texte change. À l'heure pleine,
+  // cronHourly fait la mise à jour complète (pas de doublon à 21 h ni à minuit).
+  // ponytail: contrôle toutes les 5 min (donnees() ~30-60 ms), donc jusqu'à 5 min de retard
+  public static function cron5() {
+    if (date('i') === '00') return;
+    foreach (self::byType('selenoculture', true) as $eq) {
+      try { $ts = time(); $eq->checkAndUpdateCmd('conseil', self::conseilEnCours($eq->donnees($ts)['conseils'], $ts)); }
+      catch (Throwable $e) { log::add('selenoculture', 'error', $eq->getHumanName() . ' : ' . $e->getMessage()); }
+    }
+  }
+
   public static function cronHourly() {
     foreach (self::byType('selenoculture', true) as $eq) {
       try { $eq->maj(); } catch (Throwable $e) { log::add('selenoculture', 'error', $eq->getHumanName() . ' : ' . $e->getMessage()); }
@@ -61,7 +73,8 @@ class selenoculture extends eqLogic {
   }
 
   /* Calendrier jour par jour (heure locale) à partir d'aujourd'hui :
-     [date, nom, el (élément majoritaire), mont (montante à midi), illum, elong (à midi), cons, ev [[H:i, texte]], abst (texte ou '')] */
+     [date, nom, el et mont (élément et montante majoritaires 06:30-20:30), illum, elong et cons (au milieu du jour civil :
+      12:30 ou 11:30 les jours de 23 ou 25 h), ev [[H:i, texte]], abst (texte ou '')] */
   public static function calendrier($ts, $jours, $conv = 'usuel', $ev = null) { // $ev : évènements déjà calculés, couvrant au moins la période ± ABST
     $d0 = strtotime('today', $ts);
     $ev = $ev ?? selenoculture_lune::evenements($d0 - self::ABST - 3600, strtotime('+' . $jours . ' days', $d0) + self::ABST, $conv);
@@ -82,7 +95,7 @@ class selenoculture extends eqLogic {
       foreach ($ev as $e) {
         if ($e[0] >= $a && $e[0] < $b) $j['ev'][] = [date('H:i', $e[0]), self::nomEv($e)];
         // jour à éviter seulement si la fenêtre de ± 6 h touche la journée de jardinage (6 h - 21 h), pas pour une heure de nuit
-        if ($j['abst'] == '' && in_array($e[1], ['noeud', 'perigee', 'apogee']) && $e[0] + self::ABST > strtotime('06:00', $a) && $e[0] - self::ABST < strtotime('21:00', $a))
+        if ($j['abst'] == '' && in_array($e[1], ['noeud', 'perigee', 'apogee'], true) && $e[0] + self::ABST > strtotime('06:00', $a) && $e[0] - self::ABST < strtotime('21:00', $a))
           $j['abst'] = self::nomEv($e) . ' ' . date($e[0] >= $a && $e[0] < $b ? 'H:i' : 'j/m H:i', $e[0]) . ' (± 6 h)';
       }
       $r[] = $j;
@@ -96,7 +109,7 @@ class selenoculture extends eqLogic {
     $a = strtotime('06:00', strtotime('today', $ts)); $b = strtotime('21:00', $a);
     // ponytail: un changement à moins de 30 min de 6 h, de 21 h ou du précédent n'ouvre pas de créneau (pas de « 06:00-06:14 ») ;
     // le créneau voisin prend alors l'état de son milieu, au plus 30 min d'écart
-    $t = [$a]; foreach ($ev as $e) if ($e[0] > $a + 1800 && $e[0] < $b - 1800 && $e[0] > end($t) + 1800 && in_array($e[1], ['constellation', 'montante', 'descendante'])) $t[] = $e[0];
+    $t = [$a]; foreach ($ev as $e) if ($e[0] < $b - 1800 && $e[0] > end($t) + 1800 && in_array($e[1], ['constellation', 'montante', 'descendante'], true)) $t[] = $e[0];
     $t[] = $b; $r = [];
     for ($i = 0; $i + 1 < count($t); $i++) {
       $m = selenoculture_lune::etat((int)(($t[$i] + $t[$i + 1]) / 2), $conv); $n = count($r);
@@ -126,22 +139,25 @@ class selenoculture extends eqLogic {
 
   public function journal() { $j = $this->getConfiguration('journal', []); return is_array($j) ? $j : []; }
 
-  // tout ce qu'affiche la tuile, calculé maintenant
+  // tout ce qu'affiche la tuile, calculé pour l'instant $ts (maintenant par défaut)
   public function donnees($ts = null) {
     $ts = $ts ?? time(); $conv = $this->conv();
     $etat = selenoculture_lune::etat($ts, $conv);
     $d0 = strtotime('today', $ts);
     $ev = selenoculture_lune::evenements($d0 - self::ABST - 3600, $d0 + 31 * 86400, $conv);
     $cal = self::calendrier($ts, 14, $conv, $ev);
-    $raison = $cal[0]['abst']; // même règle que la case du jour (fenêtre ± 6 h sur 06:00-21:00)
-    // les conseils portent sur la journée de jardinage (6 h-21 h) : celle d'aujourd'hui, ou celle de demain une fois 21 h passées
+    // les conseils portent sur la journée de jardinage (6 h-21 h) : celle d'aujourd'hui, ou celle de demain une fois 21 h passées ;
+    // la raison (jour à éviter) et les prochains bons jours partent de cette même journée (A52, A53)
     $demain = (int)date('G', $ts) >= 21; $jour = $demain ? strtotime('+1 day', $d0) : $d0;
-    $prochains = selenoculture_conseil::prochains($cal); $abris = $this->abris();
+    $abst = $cal[$demain ? 1 : 0]['abst']; // même règle que la case du jour (fenêtre ± 6 h sur 06:00-21:00)
+    $raison = $abst != '' && $demain ? sprintf(__('Demain, %s', __FILE__), $abst) : $abst;
+    // ponytail: abstention à la journée, pas par créneau : règle prudente des calendriers (± 6 h touchant 6 h-21 h)
+    $prochains = selenoculture_conseil::prochains(array_slice($cal, $demain ? 1 : 0)); $abris = $this->abris();
     $prochain = '';
-    foreach ($ev as $e) if ($e[0] > $ts && !in_array($e[1], ['montante', 'descendante', 'constellation'])) {
+    foreach ($ev as $e) if ($e[0] > $ts && !in_array($e[1], ['montante', 'descendante', 'constellation'], true)) {
       $prochain = self::nomEv($e) . ' : ' . __(self::JOURS[date('w', $e[0])], __FILE__) . ' ' . date('j/m H:i', $e[0]); break;
     }
-    $conseils = selenoculture_conseil::conseils(['etat' => $etat, 'abstention' => $cal[$demain ? 1 : 0]['abst'], 'mois' => (int)date('n', $jour),
+    $conseils = selenoculture_conseil::conseils(['etat' => $etat, 'abstention' => $abst, 'mois' => (int)date('n', $jour),
       'creneaux' => self::creneaux($jour, $ev, $conv), 'demain' => $demain,
       'tmin' => self::lire($this->getConfiguration('tmin'), 36), 'pluie' => self::lire($this->getConfiguration('pluie'), 36), // une prévision peut rester identique longtemps
       'abris' => $abris,
@@ -171,13 +187,13 @@ class selenoculture extends eqLogic {
     return $r;
   }
 
-  public function maj() {
-    $d = $this->donnees();
+  public function maj($ts = null) {
+    $ts = $ts ?? time(); $d = $this->donnees($ts);
     $e = $d['etat'];
     $v = ['phase' => $e['phase'], 'illum' => round($e['illum'] * 100, 1), 'age' => round($e['age'], 1), 'croissante' => $e['croissante'] ? 1 : 0,
       'montante' => $e['montante'] ? 1 : 0, 'constellation' => $e['constellation'], 'element' => __(selenoculture_conseil::ELEMENTS[$e['element']], __FILE__),
       'distance' => round($e['dist']), 'declinaison' => round($e['dec'], 2), 'abstention' => $d['raison'] != '' ? 1 : 0, 'raison' => $d['raison'],
-      'prochain' => $d['prochain'], 'conseil' => self::conseilEnCours($d['conseils'])];
+      'prochain' => $d['prochain'], 'conseil' => self::conseilEnCours($d['conseils'], $ts)];
     foreach ($v as $k => $x) {
       if ($x === '' && is_object($c = $this->getCmd('info', $k)) && $c->execCmd() === '') continue; // pas d'évènement vide chaque heure (Raison)
       $this->checkAndUpdateCmd($k, $x);

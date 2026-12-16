@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8
+- Commande « Conseil du jour » mise à jour dans les 5 min qui suivent la fin d'un créneau (et non plus à l'heure pleine suivante).
+- Après 21 h, le jour à éviter (commande et raison) et les « prochains bons jours » portent sur la journée de demain, comme les préconisations (« Demain, … »).
+- Commentaires et précision annoncée du calcul mis à jour ; contrôles internes plus stricts (sans effet sur les résultats).
+
 ## 0.7
 - Commande « Conseil du jour » : le créneau en cours, et non plus toujours celui de 06:00.
 - Les préconisations portent toujours sur la journée de jardinage (6 h-21 h), même consultées la nuit ; après 21 h, sur celle du lendemain (« Demain »).

@@ -9,7 +9,7 @@ Jardiner avec la Lune, sans service extérieur : la position de la Lune est calc
   rend aussi la veille à éviter. C'est plus prudent que la plupart des calendriers, qui ne marquent que le jour de l'évènement.
   Quand la Lune change de constellation ou de sens entre 6 h et 21 h, les préconisations sont données par créneau horaire
   (par exemple « 06:00-17:47 : jour fruit… ; 17:47-21:00 : jour racine… »), à la minute près.
-  Après 21 h, les préconisations portent sur le lendemain. Le calendrier donne l'élément et le sens qui dominent de 6 h à 21 h.
+  Après 21 h, les préconisations, la raison du jour à éviter et les prochains bons jours portent sur le lendemain. Le calendrier donne l'élément et le sens qui dominent de 6 h à 21 h.
   En jour racine, la récolte est conseillée en lune descendante (semis en montante), comme dans les calendriers lunaires courants.
 - **Lune du jour** (clic sur la Lune de la tuile) : image de la Lune pour l'heure en cours, rendue par la NASA
   (Dial-A-Moon, Scientific Visualization Studio, d'après la sonde LRO : vue calculée, pas une photo), et ses paramètres,
@@ -20,8 +20,9 @@ Jardiner avec la Lune, sans service extérieur : la position de la Lune est calc
 - **Journal** des travaux (bouton « ＋ Noter », administrateurs) : date, lieu, travail, plante, catégorie, note ;
   la lune du jour est notée avec. Les semis de 3 à 6 semaines non repiqués sont rappelés dans les préconisations.
 - **Explications** (bouton « ? ») : principes, limites, liens.
-- **Commandes historisées** : phase, illumination, âge, croissante, montante, constellation, type de jour, distance,
-  déclinaison, jour à éviter et raison, prochain évènement, conseil du jour, dernier travail noté.
+- **Commandes historisées** (chaque heure) : phase, illumination, âge, croissante, montante, constellation, type de jour, distance,
+  déclinaison, jour à éviter et raison (après 21 h : ceux du lendemain), prochain évènement. Non historisées : conseil du jour
+  (créneau en cours, mis à jour dans les 5 min), dernier travail noté.
 
 ## Configuration de l'équipement
 - **Limites des constellations** : « calendriers usuels » (par défaut, mêmes heures que jardiner-malin.fr) ou

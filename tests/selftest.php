@@ -68,6 +68,10 @@ echo "conseils OK\n";
 foreach (eqLogic::byType('selenoculture') as $eq) {
   $d = $eq->donnees();
   $ok(json_encode($d, JSON_HEX_TAG) !== false && count($d['cal']) == 7, 'données de ' . $eq->getHumanName());
+  // après 21 h, la raison est celle de la journée de demain (0.8) : veille du premier jour à éviter de 2027
+  $j = strtotime('2027-01-01 12:00'); while (selenoculture::calendrier($j, 1)[0]['abst'] == '') $j = strtotime('+1 day', $j);
+  $v = strtotime('21:30', strtotime('-1 day', $j)); $dv = $eq->donnees($v);
+  $ok($dv['raison'] === 'Demain, ' . selenoculture::calendrier($j, 1)[0]['abst'] && $eq->donnees($v - 3600)['raison'] === selenoculture::calendrier($v - 3600, 1, $eq->conv())[0]['abst'], 'raison de demain après 21 h : ' . $dv['raison']);
   echo 'données OK : ' . $eq->getHumanName() . ' (' . count($d['conseils']) . " conseils)\n";
 }
 echo "TOUT OK\n";
