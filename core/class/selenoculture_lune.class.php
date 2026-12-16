@@ -123,8 +123,14 @@ class selenoculture_lune {
         $ev[] = [self::affiner($t0, $t, function ($x) use ($s) { return $s * self::position($x)['lat']; }), 'noeud', $s > 0 ? 'ascendant' : 'descendant'];
       }
       $dd = $p['dec'] - $p0['dec']; $dr = $p['dist'] - $p0['dist'];
-      if (($dd > 0) != ($dec0 > 0)) $ev[] = [$t0, $dd > 0 ? 'montante' : 'descendante', round($p0['dec'], 1)]; // ± 1 h suffit
-      if (($dr > 0) != ($dist0 > 0)) $ev[] = [$t0, $dr > 0 ? 'perigee' : 'apogee', round($p0['dist'])];
+      // extrêmes de déclinaison et de distance, entre t0 - 1 h et t : affinés à la minute sur la pente (± 30 s), croissante pour affiner()
+      // (avant la 0.6 : repérés à l'heure, jusqu'à 45 min d'écart, trop pour donner l'heure d'un créneau)
+      if (($dd > 0) != ($dec0 > 0)) { $s = $dd > 0 ? 1 : -1;
+        $x = self::affiner($t0 - $pas, $t, function ($x) use ($s) { return $s * (self::position($x + 30)['dec'] - self::position($x - 30)['dec']); });
+        $ev[] = [$x, $s > 0 ? 'montante' : 'descendante', round(self::position($x)['dec'], 1)]; }
+      if (($dr > 0) != ($dist0 > 0)) { $s = $dr > 0 ? 1 : -1;
+        $x = self::affiner($t0 - $pas, $t, function ($x) use ($s) { return $s * (self::position($x + 30)['dist'] - self::position($x - 30)['dist']); });
+        $ev[] = [$x, $s > 0 ? 'perigee' : 'apogee', round(self::position($x)['dist'])]; }
       $c0 = self::constellation($p0['lonJ2000'], $conv); $c = self::constellation($p['lonJ2000'], $conv);
       if ($c0[0] != $c[0]) $ev[] = [self::affiner($t0, $t, function ($x) use ($c, $conv) {
         return self::constellation(self::position($x)['lonJ2000'], $conv)[0] == $c[0] ? 1 : -1; }), 'constellation', $c[0] . '|' . $c[1]];
@@ -141,11 +147,11 @@ class selenoculture_lune {
 
   // État complet à l'instant $ts (sans évènements)
   public static function etat($ts, $conv = 'usuel') {
-    $p = self::position($ts); $av = self::position($ts - 3600);
+    $p = self::position($ts); $av = self::position($ts - 1800); $ap = self::position($ts + 1800); // pente centrée (avant la 0.6 : 30 min de retard)
     [$cons, $elem] = self::constellation($p['lonJ2000'], $conv);
     // âge = temps écoulé depuis la vraie nouvelle lune (l'élongation seule se trompe jusqu'à 0,9 j)
     $nl = self::instant($ts - $p['elong'] / 360 * self::SYNODIQUE * 86400, 0);
-    return $p + ['age' => max(0, $ts - $nl) / 86400, 'croissante' => $p['elong'] < 180, 'montante' => $p['dec'] > $av['dec'],
+    return $p + ['age' => max(0, $ts - $nl) / 86400, 'croissante' => $p['elong'] < 180, 'montante' => $ap['dec'] > $av['dec'],
       'constellation' => $cons, 'element' => $elem, 'phase' => self::phaseNom($ts, $p['elong'])];
   }
 }

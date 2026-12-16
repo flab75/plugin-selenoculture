@@ -86,6 +86,20 @@ class selenoculture extends eqLogic {
     return $r;
   }
 
+  // Créneaux de la journée de jardinage (6 h-21 h) : coupés à chaque changement de constellation et de montante / descendante,
+  // pour ne pas donner le conseil d'un élément qui change en cours de journée. Renvoie [[début, fin, élément, montante], …].
+  public static function creneaux($ts, $ev, $conv = 'usuel') {
+    $a = strtotime('06:00', strtotime('today', $ts)); $b = strtotime('21:00', $a);
+    $t = [$a]; foreach ($ev as $e) if ($e[0] > $a && $e[0] < $b && in_array($e[1], ['constellation', 'montante', 'descendante'])) $t[] = $e[0];
+    $t[] = $b; $r = [];
+    for ($i = 0; $i + 1 < count($t); $i++) {
+      $m = selenoculture_lune::etat((int)(($t[$i] + $t[$i + 1]) / 2), $conv); $n = count($r);
+      if ($n && $r[$n - 1][2] == $m['element'] && $r[$n - 1][3] == $m['montante']) $r[$n - 1][1] = $t[$i + 1]; // rien ne change : on prolonge
+      else $r[] = [$t[$i], $t[$i + 1], $m['element'], $m['montante']];
+    }
+    return $r;
+  }
+
   private static function lire($s, $h = 12) { // '#id#' ou '#[Objet][Équipement][Commande]#' d'une commande info → valeur numérique, null si absente ou muette depuis $h heures
     if (!preg_match('/^#(\d+)#$/', trim(cmd::humanReadableToCmd((string)$s)), $m)) return null;
     $c = cmd::byId($m[1]);
@@ -119,7 +133,7 @@ class selenoculture extends eqLogic {
     foreach ($ev as $e) if ($e[0] > $ts && !in_array($e[1], ['montante', 'descendante', 'constellation'])) {
       $prochain = self::nomEv($e) . ' : ' . __(self::JOURS[date('w', $e[0])], __FILE__) . ' ' . date('j/m H:i', $e[0]); break;
     }
-    $conseils = selenoculture_conseil::conseils(['etat' => $etat, 'abstention' => $raison, 'mois' => (int)date('n', $ts),
+    $conseils = selenoculture_conseil::conseils(['etat' => $etat, 'abstention' => $raison, 'mois' => (int)date('n', $ts), 'creneaux' => self::creneaux($ts, $ev, $conv),
       'tmin' => self::lire($this->getConfiguration('tmin'), 36), 'pluie' => self::lire($this->getConfiguration('pluie'), 36), // une prévision peut rester identique longtemps
       'abris' => $abris,
       'semis' => selenoculture_conseil::semis($this->journal(), $ts), 'prochains' => $prochains]);

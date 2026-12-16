@@ -26,6 +26,16 @@ class selenoculture_conseil {
     12 => ['Jardin : bêcher les sols lourds hors gel, entretenir les outils.', 'Serres : surveiller le gel la nuit, nettoyer les vitres pour la lumière.'],
   ];
 
+  // Conseil lunaire d'un élément. Récolte : fruits, feuilles, fleurs en montante, racines en descendante
+  // (règle commune des calendriers, vérifiée le 2026-12-16)
+  private static function lune($elem, $montante) {
+    $el = strtolower(__(self::ELEMENTS[$elem], __FILE__)); $pl = __(self::PLANTES[$elem], __FILE__); $rac = $elem == 'racine';
+    if ($montante) return $rac ? sprintf(__('Lune montante, jour %s : semer (%s) ; les racines se récoltent plutôt en lune descendante.', __FILE__), $el, $pl)
+      : sprintf(__('Lune montante, jour %s : semer, greffer, récolter (%s).', __FILE__), $el, $pl);
+    return $rac ? sprintf(__('Lune descendante, jour %s : planter, repiquer, récolter, tailler, travailler le sol (%s).', __FILE__), $el, $pl)
+      : sprintf(__('Lune descendante, jour %s : planter, repiquer, tailler, travailler le sol (%s).', __FILE__), $el, $pl);
+  }
+
   /* Conseils du jour, du plus important au moins important : [niveau (alerte|lune|abri|journal|saison), texte].
      $c = ['etat' => selenoculture_lune::etat, 'abstention' => '' ou raison, 'mois' => 1-12,
            'tmin' => °C prévue ou null, 'pluie' => % ou null, 'abris' => [[nom, t, h], …], 'semis' => [[plante, jours, élément], …],
@@ -35,10 +45,10 @@ class selenoculture_conseil {
     if (($c['tmin'] ?? null) !== null && $c['tmin'] <= 0) $l[] = ['alerte', sprintf(__('Gel annoncé (%s °C) : pas de semis ni de plantation dehors, protéger les plants, fermer les serres.', __FILE__), round($c['tmin'], 1))];
     if ($c['abstention'] != '') $l[] = ['alerte', sprintf(__('%s : la tradition conseille de ne pas semer, planter ni tailler aujourd\'hui, tenez-vous-en à l\'entretien.', __FILE__), $c['abstention'])];
     else {
-      $el = __(self::ELEMENTS[$e['element']], __FILE__); $pl = __(self::PLANTES[$e['element']], __FILE__);
-      $l[] = ['lune', $e['montante']
-        ? sprintf(__('Lune montante, jour %s : semer, greffer, récolter (%s).', __FILE__), strtolower($el), $pl)
-        : sprintf(__('Lune descendante, jour %s : planter, repiquer, tailler, travailler le sol (%s).', __FILE__), strtolower($el), $pl)];
+      // un créneau par changement d'élément ou de sens dans la journée (6 h-21 h), heures en tête ; sinon l'état du moment
+      $cr = $c['creneaux'] ?? [];
+      if (count($cr) > 1) foreach ($cr as [$a, $b, $el, $mont]) $l[] = ['lune', date('H:i', $a) . '-' . date('H:i', $b) . ' : ' . self::lune($el, $mont)];
+      else $l[] = ['lune', self::lune($e['element'], $e['montante'])];
     }
     if (($c['pluie'] ?? null) !== null && $c['pluie'] >= 70) $l[] = ['alerte', sprintf(__('Pluie probable (%s %%) : arrosage inutile, reporter les traitements.', __FILE__), round($c['pluie']))];
     foreach ($c['abris'] ?? [] as [$nom, $t, $h]) {

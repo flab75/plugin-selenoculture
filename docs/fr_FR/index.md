@@ -5,6 +5,11 @@ Jardiner avec la Lune, sans service extérieur : la position de la Lune est calc
 ## Ce que fait le plugin
 - **Tuile** : phase dessinée, illumination, lune montante ou descendante, type de jour (racine, feuille, fleur, fruit),
   alerte les jours à éviter (nœud lunaire, périgée, apogée, ± 6 h), les 7 prochains jours, les préconisations du jour.
+  Un jour est à éviter dès que la fenêtre de ± 6 h touche la journée de travail (6 h-21 h) : un périgée à 2 h du matin
+  rend aussi la veille à éviter. C'est plus prudent que la plupart des calendriers, qui ne marquent que le jour de l'évènement.
+  Quand la Lune change de constellation ou de sens entre 6 h et 21 h, les préconisations sont données par créneau horaire
+  (par exemple « 06:00-17:47 : jour fruit… ; 17:47-21:00 : jour racine… »), à la minute près.
+  En jour racine, la récolte est conseillée en lune descendante (semis en montante), comme dans les calendriers lunaires courants.
 - **Lune du jour** (clic sur la Lune de la tuile) : image de la Lune pour l'heure en cours, rendue par la NASA
   (Dial-A-Moon, Scientific Visualization Studio, d'après la sonde LRO : vue calculée, pas une photo), et ses paramètres,
   ceux du plugin à côté de ceux de la NASA. Seul accès Internet du plugin : la box interroge svs.gsfc.nasa.gov au plus

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6
+- Préconisations par créneau horaire quand la Lune change de constellation ou de sens dans la journée (6 h-21 h), au lieu de l'état du moment.
+- Heures plus justes : début de lune montante ou descendante à la minute (5 min près contre 33), périgée et apogée affinés (27 min contre 45).
+- Jour racine : la récolte est conseillée en lune descendante et non plus en montante (règle commune des calendriers lunaires).
+- Explications et documentation : la règle des jours à éviter (± 6 h touchant 6 h-21 h, veille comprise) est décrite.
+
 ## 0.5
 - Abris : les préconisations des serres et châssis (aérer au-dessus de 25 °C ou 85 %, protéger sous 3 °C) s'affichent enfin ; la configuration n'était pas transmise depuis la 0.1.
 - Documentation : ce que disent les essais sur les jours racine, feuille, fleur et fruit et sur les jours à éviter, avec les références.

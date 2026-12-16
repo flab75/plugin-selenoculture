@@ -53,6 +53,10 @@ $pr = $C::prochains($cal);
 $ok(isset($pr['semer']['']) && isset($pr['planter']['']), 'prochains jours');
 $ok(selenoculture::texte(" Semis \u{1F345} si <5 °C ", 80) === 'Semis  si ‹5 °C' && selenoculture::texte(['x'], 9) === '' && mb_strlen(selenoculture::texte(str_repeat('é', 99), 60)) == 60, 'texte saisi');
 $ok($C::semis([['date' => '2026-02-25', 'action' => 'Semis', 'plante' => 'X']], strtotime('2026-03-30 00:30')) == [['X', 33, '']], 'semis : jours de calendrier au passage à l\'heure d\'été');
+$d = strtotime('2026-12-29 12:00'); $cr = selenoculture::creneaux($d, $L::evenements($d - 86400, $d + 86400));
+$ok(count($cr) == 2 && $cr[0][2] == 'fruit' && $cr[1][2] == 'racine' && abs($cr[1][0] - strtotime('2026-12-29 17:47')) <= 300, 'créneaux du 29/12/2026 : ' . json_encode($cr));
+$c = $C::conseils(['etat' => $etat, 'abstention' => '', 'mois' => 12, 'creneaux' => $cr]);
+$ok(strpos($c[0][1], '06:00-') === 0 && strpos($c[1][1], 'les racines se récoltent') === false && strpos($c[1][1], 'récolter') !== false, 'conseils par créneau');
 echo "conseils OK\n";
 
 foreach (eqLogic::byType('selenoculture') as $eq) {
