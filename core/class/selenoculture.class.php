@@ -120,7 +120,8 @@ class selenoculture extends eqLogic {
       $prochain = self::nomEv($e) . ' : ' . __(self::JOURS[date('w', $e[0])], __FILE__) . ' ' . date('j/m H:i', $e[0]); break;
     }
     $conseils = selenoculture_conseil::conseils(['etat' => $etat, 'abstention' => $raison, 'mois' => (int)date('n', $ts),
-      'tmin' => self::lire($this->getConfiguration('tmin'), 36), 'pluie' => self::lire($this->getConfiguration('pluie'), 36), // une prévision peut rester identique longtemps 'abris' => $abris,
+      'tmin' => self::lire($this->getConfiguration('tmin'), 36), 'pluie' => self::lire($this->getConfiguration('pluie'), 36), // une prévision peut rester identique longtemps
+      'abris' => $abris,
       'semis' => selenoculture_conseil::semis($this->journal(), $ts), 'prochains' => $prochains]);
     $lieux = array_merge([__('Jardin', __FILE__), __('Potager', __FILE__), __('Verger', __FILE__)], array_column($abris, 0));
     return ['id' => $this->getId(), 'etat' => $etat, 'raison' => $raison, 'prochain' => $prochain, 'cal' => array_slice($cal, 0, 7),

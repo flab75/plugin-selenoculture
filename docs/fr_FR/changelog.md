@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5
+- Abris : les préconisations des serres et châssis (aérer au-dessus de 25 °C ou 85 %, protéger sous 3 °C) s'affichent enfin ; la configuration n'était pas transmise depuis la 0.1.
+- Documentation : ce que disent les essais sur les jours racine, feuille, fleur et fruit et sur les jours à éviter, avec les références.
+
 ## 0.4
 - Explications et documentation : ce que disent les études (marée lunisolaire et croissance en laboratoire, champignons et pleine lune), avec les références ; les champignons dans un paragraphe à part.
 

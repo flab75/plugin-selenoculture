@@ -31,6 +31,13 @@ et les nœuds, 0,02° sur la longitude. Les phases principales (nouvelle lune, q
 l'âge est compté depuis la dernière nouvelle lune. `sudo -u www-data php tests/selftest.php reseau` refait la comparaison à l'USNO.
 
 La sélénoculture est une tradition : aucun effet solide de la Lune sur les cultures n'a été démontré.
+Ces conseils suivent les calendriers lunaires (Maria Thun, biodynamie). Les rares essais publiés viennent presque tous
+du courant biodynamique et se contredisent d'une culture à l'autre. Les jours racine, feuille, fleur et fruit n'ont pas été confirmés,
+même par un chercheur biodynamique (Spiess, essais de 1990 à 1994, dont [le radis](https://doi.org/10.1080/01448765.1990.9754544)) ;
+une dégustation de vin à l'aveugle n'a trouvé aucune différence entre jour fruit et jour racine ([Parr et al. 2017](https://doi.org/10.1371/journal.pone.0169257)).
+Les jours à éviter (nœuds, périgée, apogée) n'ont jamais été testés comme tels ; le seul essai trouvé donne même le radis meilleur semé au périgée.
+Revue de référence : [Mayoral et al. 2020](https://doi.org/10.3390/agronomy10070955), *Agronomy* 10:955 — aucune base scientifique ;
+le temps, le sol et la saison comptent bien davantage.
 Des mesures en laboratoire font osciller la vitesse d'allongement des racines
 ([Barlow et al. 2013](https://doi.org/10.1093/aob/mct052), *Annals of Botany* 111:859-872) et les mouvements des feuilles
 ([Barlow 2015](https://doi.org/10.1093/aob/mcv096), *Annals of Botany* 116:149-187) avec la marée lunisolaire quotidienne
