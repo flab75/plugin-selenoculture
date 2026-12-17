@@ -13,8 +13,9 @@ Jardiner avec la Lune, sans service extérieur : la position de la Lune est calc
   En jour racine, la récolte est conseillée en lune descendante (semis en montante), comme dans les calendriers lunaires courants.
 - **Lune du jour** (clic sur la Lune de la tuile) : image de la Lune pour l'heure en cours, rendue par la NASA
   (Dial-A-Moon, Scientific Visualization Studio, d'après la sonde LRO : vue calculée, pas une photo), et ses paramètres,
-  ceux du plugin à côté de ceux de la NASA. Seul accès Internet du plugin : la box interroge svs.gsfc.nasa.gov au plus
-  une fois par heure, à l'ouverture de l'onglet ; l'image elle-même est chargée par le navigateur depuis ce site.
+  ceux du plugin à côté de ceux de la NASA. Seul accès Internet du plugin : à la première ouverture de l'onglet dans l'année,
+  la box télécharge sur science.nasa.gov le fichier de l'année (une ligne par heure, environ 2 Mo), gardé ensuite dans son
+  dossier temporaire ; l'image elle-même est chargée par le navigateur depuis assets.science.nasa.gov.
   En début d'année, tant que la NASA n'a pas publié l'année nouvelle, l'image est indisponible.
 - **Calendrier** sur 30 jours (bouton « Calendrier ») avec les heures des changements.
 - **Journal** des travaux (bouton « ＋ Noter », administrateurs) : date, lieu, travail, plante, catégorie, note ;

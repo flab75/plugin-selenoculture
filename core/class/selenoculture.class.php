@@ -7,6 +7,7 @@ require_once __DIR__ . '/selenoculture_conseil.class.php';
    journal des travaux (configuration de l'équipement), préconisations lune + saison + météo + abris + journal. */
 class selenoculture extends eqLogic {
   const ABST = 6 * 3600; // ± autour d'un nœud, du périgée ou de l'apogée
+  const DIALAMOON = 'https://science.nasa.gov/specials/apps/dial-a-moon/'; // appli Dial-A-Moon de la NASA (manifeste, fichier de l'année)
   const JOURS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
 
   // A50 : la commande « conseil » suit le créneau en cours, qui peut finir à n'importe quelle minute ; seule cette commande
@@ -169,20 +170,42 @@ class selenoculture extends eqLogic {
   }
 
   // NASA Dial-A-Moon (Scientific Visualization Studio) : image calculée de la Lune pour l'heure ronde en cours (UTC),
-  // d'après les données de la sonde LRO (pas une photo), avec ses paramètres. Une requête par heure au plus (cache).
+  // d'après les données de la sonde LRO (pas une photo), avec ses paramètres. Téléchargement une fois par an (fichier de l'année), puis une lecture par heure (cache).
   public static function imageNasa($ts = null) {
-    $h = gmdate('Y-m-d\TH:00', $ts ?? time());
+    $ts = $ts ?? time(); $h = gmdate('Y-m-d\TH:00', $ts); $an = (int)gmdate('Y', $ts);
     $c = cache::byKey('selenoculture::dialamoon')->getValue();
     if (is_array($c) && ($c['time'] ?? '') == $h) return $c;
-    $j = json_decode((string)@file_get_contents('https://svs.gsfc.nasa.gov/api/dialamoon/' . $h, false,
-      stream_context_create(['http' => ['timeout' => 10]])), true);
-    // image servie seulement depuis le site de la NASA (l'adresse finit dans la page), toutes les valeurs présentes,
-    // et pour l'heure demandée : hors de l'année publiée, la NASA renvoie la dernière image (31/12 23 h) sans erreur
-    if (!isset($j['image']['url'], $j['time'], $j['age'], $j['phase'], $j['distance'], $j['diameter'], $j['posangle'], $j['subearth_lat'], $j['subearth_lon'])
-      || $j['time'] !== $h || !is_string($j['image']['url']) || !preg_match('#^https?://svs\.gsfc\.nasa\.gov/#', $j['image']['url'])) throw new Exception(__('Image de la NASA indisponible pour le moment', __FILE__));
-    $r = ['time' => $h, 'url' => preg_replace('#^http:#', 'https:', $j['image']['url']), // page Jeedom en https : pas de contenu mixte
-      'illum' => (float)$j['phase'], 'age' => (float)$j['age'], 'distance' => (float)$j['distance'], 'diametre' => (float)$j['diameter'],
-      'axe' => (float)$j['posangle'], 'libLat' => (float)$j['subearth_lat'], 'libLon' => (float)$j['subearth_lon']];
+    $err = __('Image de la NASA indisponible pour le moment', __FILE__);
+    // l'ancienne API (svs.gsfc.nasa.gov/api/dialamoon) ne répond plus (fin 2026) : on lit comme l'appli Dial-A-Moon de la NASA
+    // le fichier de l'année (une ligne par heure, ~2 Mo), téléchargé une fois et gardé dans le dossier temporaire du plugin ;
+    // l'image de l'heure est la n° (heure de l'année + 1) de la série de l'année
+    $f = jeedom::getTmpFolder('selenoculture') . '/dialamoon_' . $an . '.json';
+    $y = is_file($f) ? json_decode((string)file_get_contents($f), true) : null;
+    if (!is_array($y)) {
+      $get = function ($u, $s) { // réponse JSON de la NASA, null si muette
+        return json_decode((string)@file_get_contents(self::DIALAMOON . $u, false, stream_context_create(['http' => ['timeout' => $s]])), true);
+      };
+      $m = $get('jsons/manifest.json', 10); $a = $m['years'][(string)$an] ?? null;
+      $im = $a['images']['north'] ?? null; // nord en haut, comme la Lune dessinée par la tuile
+      if (!is_string($m['frameBaseUrl'] ?? null) || !is_string($a['data'] ?? null) || !is_string($im['frameSetPath'] ?? null)
+        || !preg_match('/^[\w.-]*%04d[\w.-]*$/D', (string)($im['itemFilename'] ?? ''))) throw new Exception($err); // année pas encore publiée
+      $rows = $get($a['data'], 30);
+      if (!is_array($rows) || count($rows) < 8760) throw new Exception($err);
+      $y = ['base' => $m['frameBaseUrl'], 'path' => $im['frameSetPath'], 'item' => $im['itemFilename'], 'rows' => $rows];
+      array_map('unlink', glob(dirname($f) . '/dialamoon_*.json') ?: []); // année passée retirée
+      file_put_contents($f, json_encode($y));
+    }
+    $i = intdiv($ts - gmmktime(0, 0, 0, 1, 1, $an), 3600);
+    $r = $y['rows'][$i] ?? null;
+    // toutes les valeurs présentes, et pour l'heure demandée (la ligne n° i doit bien être celle de l'heure)
+    if (!isset($r['time'], $r['phase'], $r['age'], $r['distance'], $r['diameter'], $r['posangle'], $r['subearth']['lat'], $r['subearth']['lon'])) throw new Exception($err);
+    $t = DateTime::createFromFormat('!d M Y H:i \U\T', (string)$r['time'], new DateTimeZone('UTC'));
+    if (!$t || $t->format('Y-m-d\TH:00') !== $h) throw new Exception($err);
+    $n = is_int($r['frame'] ?? null) && $r['frame'] > 0 ? $r['frame'] : $i + 1;
+    $url = rtrim($y['base'], '/') . '/' . $y['path'] . '/_jcr_content/items/' . sprintf($y['item'], $n);
+    if (strpos($url, 'https://assets.science.nasa.gov/') !== 0) throw new Exception($err); // l'adresse finit dans la page : site de la NASA seulement
+    $r = ['time' => $h, 'url' => $url, 'illum' => (float)$r['phase'], 'age' => (float)$r['age'], 'distance' => (float)$r['distance'],
+      'diametre' => (float)$r['diameter'], 'axe' => (float)$r['posangle'], 'libLat' => (float)$r['subearth']['lat'], 'libLon' => (float)$r['subearth']['lon']];
     cache::set('selenoculture::dialamoon', $r, 7200);
     return $r;
   }

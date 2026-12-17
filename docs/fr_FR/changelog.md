@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9
+- Lune du jour : l'image de la NASA s'affiche de nouveau. L'ancien service (svs.gsfc.nasa.gov/api/dialamoon) ne répond plus ; le plugin lit maintenant, comme l'appli Dial-A-Moon de la NASA, le fichier de l'année (téléchargé une fois) et les images d'assets.science.nasa.gov.
+
 ## 0.8
 - Commande « Conseil du jour » mise à jour dans les 5 min qui suivent la fin d'un créneau (et non plus à l'heure pleine suivante).
 - Après 21 h, le jour à éviter (commande et raison) et les « prochains bons jours » portent sur la journée de demain, comme les préconisations (« Demain, … »).
